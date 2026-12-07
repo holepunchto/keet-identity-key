@@ -117,7 +117,7 @@ test('basic - root attests data', async function (t) {
   const attestedData = b4a.from('attested data')
 
   const proof = IdentityKey.attestData(attestedData, root)
-  const auth = IdentityKey.verify(proof, attestedData, { identityPublicKey: root.publicKey })
+  const auth = IdentityKey.verify(proof, attestedData, { expectedIdentity: root.publicKey })
 
   t.unlike(auth, null)
   t.alike(auth && auth.devicePublicKey, root.publicKey)
