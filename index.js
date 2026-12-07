@@ -216,6 +216,7 @@ function validateProof (proof, attestedData, opts = {}) {
 
 function validateAttestedData (data, attestedData) {
   if (!data && attestedData) return false
+  if (data && !attestedData) return false
   return true
 }
 
