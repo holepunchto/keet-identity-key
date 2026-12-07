@@ -112,6 +112,19 @@ test('basic - attested data fail', async function (t) {
   t.alike(auth, null)
 })
 
+test('basic - attested data missing', async function (t) {
+  const mnemonic = IdentityKey.generateMnemonic()
+
+  const device1 = crypto.keyPair()
+  const attestedData = b4a.from('attested data')
+
+  const proof1 = await IdentityKey.bootstrap({ mnemonic }, device1.publicKey)
+  const proof2 = IdentityKey.attestData(attestedData, device1, proof1)
+
+  t.alike(IdentityKey.verify(proof2, null), null)
+  t.alike(IdentityKey.verify(proof2, undefined), null)
+})
+
 test('basic - root attests data', async function (t) {
   const root = crypto.keyPair()
   const attestedData = b4a.from('attested data')
