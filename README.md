@@ -14,16 +14,16 @@ const IdentityKey = require('keet-identity-key')
 const mnemonic = IdentityKey.generateMnemonic()
 const id = await IdentityKey.from({ mnemonic })
 
-const proof0 = id.bootstrap(mainDevice.publicKey)
-const proof = IdentityKey.attest(auxillaryDevice.publicKey, mainDevice, proof0)
+const proof0 = await id.bootstrap(mainDevice.publicKey)
+const proof = IdentityKey.attestDevice(auxillaryDevice.publicKey, mainDevice, proof0)
 
-const info = IdentityKey.verify(proof)
+const info = IdentityKey.verify(proof, null)
 
 if (info === null) {
   // verification failed
 } else {
   console.log(b4a.equals(info.identityPublicKey, id.identityPublicKey)) // true
-  console.log(b4a.equals(info.publicKey, auxillaryDevice.publicKey)) // true
+  console.log(b4a.equals(info.devicePublicKey, auxillaryDevice.publicKey)) // true
 }
 ```
 
@@ -33,11 +33,11 @@ if (info === null) {
 
 Generate a new `mnemonic`
 
-#### `seed = IdentityKey.generateSeed(mnemonic)`
+#### `seed = await IdentityKey.deriveSeed(mnemonic)`
 
 Returns a 32-byte buffer with entropy derived from `mnemonic`
 
-#### `const identity = new IdentityKeyPair(keyChain)`
+#### `const identity = new IdentityKey(keyChain)`
 
 Instantiate a new `IdentityKey`
 
@@ -65,15 +65,15 @@ Derive an encryption key for a given profile
 
 Clear all private data from the key
 
-#### `identity = IdentityKey.from({ mnemonic, seed })`
+#### `identity = await IdentityKey.from({ mnemonic, seed })`
 
 Convenience method for deriving an `IdentityKey` from a mnemonic or seed
 
-#### `proof = identity.bootstrap(deviceKey)`
+#### `proof = await identity.bootstrap(deviceKey)`
 
 Bootstrap an initial `deviceKey`
 
-#### `proof = IdentityKey.bootstrap({ seed, mnemonic }, deviceKey)`
+#### `proof = await IdentityKey.bootstrap({ seed, mnemonic }, deviceKey)`
 
 Bootstrap an initial `deviceKey` using a mnemonic
 
@@ -91,7 +91,7 @@ If a `proof` is provided, the attestation will be appended to the proof and veri
 
 `keyPair` should correspond to the last public key in the proof's chain.
 
-#### `info = IdentityKey.verify(proof, attestedData, opts ={ receipt, expectedIndentity, expectedDevice })`
+#### `info = IdentityKey.verify(proof, attestedData, opts = { receipt, expectedIdentity, expectedDevice })`
 
 Verify a proof.
 
@@ -102,10 +102,10 @@ Returns `null` if verification fails, otherwise an object with:
 
 If no data is attested to, ie. we are just verifying a device key, then `attestedData` should be passed as `null`.
 
-Optionally pass any of `receipt`, `expectedIndentity` or `expectedDevice`. Verification will fail if:
+Optionally pass any of `receipt`, `expectedIdentity` or `expectedDevice`. Verification will fail if:
 
 - proof is not valid given against a previous `receipt`
-- proof links back to any key other than `expectedIndentity` provided
+- proof links back to any key other than `expectedIdentity` provided
 - proof attests to any key other than `expectedDevice` provided
 
 ## License
